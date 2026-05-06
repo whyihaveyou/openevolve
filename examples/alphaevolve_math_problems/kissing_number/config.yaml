@@ -1,31 +1,37 @@
 # Evolution settings
-max_iterations: 200
-checkpoint_interval: 10
+max_iterations: 10
+checkpoint_interval: 5
 parallel_evaluations: 1
 
 # LLM configuration
 llm:
-  api_base: "https://api.openai.com/v1"  # Or your LLM provider
-  models:
-    - name: "gpt-4"
-      weight: 1.0
+  primary_model: "glm-4.7"       # FIX: glm-5-turbo是推理模型，content为空(reasoning_content有内容但OpenEvolve不读)
+  primary_model_weight: 1.0
+  secondary_model: "glm-4.7"
+  secondary_model_weight: 0.0
+  api_base: "https://open.bigmodel.cn/api/coding/paas/v4/"
+  api_key: "1c9c9dd84385495286d17dcfc1d0a78e.HQeOfOwHUsarN1yy"
   temperature: 0.7
-  max_tokens: 4000
-  timeout: 120
+  max_tokens: 16000
+  timeout: 600             # FIX: 300→600，glm-5.1对长prompt推理超300s
+  retries: 1              # FIX: 默认3→1，避免嵌套重试雪崩 (SDK层还有max_retries)
+  retry_delay: 30         # FIX: 默认5→30，给QPS窗口更多恢复时间
 
 # Database configuration (MAP-Elites algorithm)
 database:
   population_size: 40
-  num_islands: 5
-  migration_interval: 40
+  num_islands: 2          # FIX: 默认3→2，减少同时排队任务数
   feature_dimensions:  # MUST be a list, not an integer
     - "score"
     - "complexity"
 
+# Evolution mode
+diff_based_evolution: false     # FIX: 关掉diff模式，改用全文重写，降低格式门槛
+
 # Evaluation settings
 evaluator:
   timeout: 360
-  max_retries: 3
+  max_retries: 1          # FIX: 默认3→1
 
 # Prompt configuration
 prompt:

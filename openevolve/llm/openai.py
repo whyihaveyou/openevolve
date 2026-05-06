@@ -222,8 +222,12 @@ class OpenAILLM(LLMInterface):
         # Logging of system prompt, user message and response content
         logger = logging.getLogger(__name__)
         logger.debug(f"API parameters: {params}")
-        logger.debug(f"API response: {response.choices[0].message.content}")
-        return response.choices[0].message.content
+        msg = response.choices[0].message
+        # Reasoning models (e.g., glm-5.1, glm-5-turbo, o1/o3) may return empty
+        # content with actual output in reasoning_content.
+        content = msg.content or getattr(msg, "reasoning_content", "") or ""
+        logger.debug(f"API response: {content[:500]}...")
+        return content
 
     async def _manual_wait_for_answer(
         self, params: Dict[str, Any], timeout: Optional[Union[int, float]]
